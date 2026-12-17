@@ -29,6 +29,9 @@ check 2 "git -C . push origin main"
 check 2 "git push" main
 check 2 "git push origin" main
 check 2 "git push -u origin HEAD" main
+check 2 'git push -u origin $(git branch --show-current)' main
+check 2 'git push origin "$(git rev-parse --abbrev-ref HEAD)"' main
+check 2 "git push origin @" main
 check 2 "/usr/bin/git push origin main"
 check 2 "git --no-pager push origin main"
 check 2 "bash -c 'git push origin main'"
@@ -56,6 +59,8 @@ check 2 "rm -rf ~/*"
 check 2 "rm -rf -- *"
 check 2 'rm -rf $HOME'
 check 2 'rm -rf "$HOME"'
+check 2 'rm -rf "$PWD"'
+check 2 'rm -rf $(pwd)'
 check 2 "rm --recursive --force ."
 # Doit être bloqué : secrets
 check 2 "cat .env"
@@ -74,6 +79,8 @@ check 0 "git push origin main-hotfix"
 check 0 "git push --follow-tags origin feat/12"
 check 0 "git push -u origin feat/12"
 check 0 "git push" feat/12
+check 0 'git push -u origin $(git branch --show-current)' feat/12
+check 0 "git rm -r --cached ."
 check 0 "git push origin feat/12 && git checkout main"
 check 0 "git checkout main && git pull"
 check 0 "rm -rf node_modules"

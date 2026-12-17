@@ -21,10 +21,10 @@ GIT="(^|[[:space:](/\"'\`])git( +(-[Cc] +[^ ]+|--[a-z-]+(=[^ ]+)?))* +push( |$)"
 
 # On analyse chaque sous-commande séparément (séparateurs ; & | et retours à la ligne).
 while IFS= read -r seg; do
-  # Suppression récursive de / ~ . .. * ./* ~/* ou $HOME (mais pas ./dist, .next ou /tmp/build).
-  if has "$seg" "(^|[[:space:](/\"'\`])rm( |$)" \
+  # Suppression récursive de / ~ . .. * ./* ~/* $HOME ou $PWD (mais pas ./dist, .next, /tmp/build ni git rm).
+  if has "$seg" "(^|[[:space:](/\"'\`])rm( |$)" && ! has "$seg" "git +rm( |$)" \
      && has "$seg" " (-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)( |$)" \
-     && has "$seg" " $Q?(/|~/?|~/\*|\.\.?/?|\.\.?/\*|\*|\\\$HOME/?|\\\$\{HOME\}/?|\\\$HOME/\*)$Q?( |$)"; then
+     && has "$seg" " $Q?(/|~/?|~/\*|\.\.?/?|\.\.?/\*|\*|\\\$HOME/?|\\\$\{HOME\}/?|\\\$HOME/\*|\\\$PWD/?|\\\$\{PWD\}/?|\\\$\(pwd\)/?)$Q?( |$)"; then
     block "suppression récursive large"
   fi
 
@@ -43,9 +43,10 @@ while IFS= read -r seg; do
     has " $args" " (--force|--force=[^ ]*|-[a-zA-Z]*f[a-zA-Z]*)( |$)| $Q?\+" && block "push forcé"
     has " $args" " (--all|--mirror)( |$)" && block "push de toutes les branches"
     has "$args" "[ :/\"']main$Q?( |$)" && block "push sur main"
-    # Sans branche explicite (ou avec HEAD), git pousse la branche courante.
+    # Sans branche explicite, avec HEAD / @ ou une branche calculée ($(git branch --show-current)…),
+    # git pousse la branche courante : on vérifie qu'elle n'est pas main.
     positionals=$(printf '%s\n' "$args" | tr ' ' '\n' | grep -Ev '^(-.*)?$' | tr -d "\"'\`")
-    if [ "$(printf '%s\n' "$positionals" | grep -c .)" -le 1 ] || printf '%s\n' "$positionals" | grep -qx 'HEAD'; then
+    if [ "$(printf '%s\n' "$positionals" | grep -c .)" -le 1 ] || printf '%s\n' "$positionals" | grep -qxE 'HEAD|@|.*\$.*'; then
       [ "$(current_branch)" = "main" ] && block "push de la branche courante, qui est main"
     fi
   fi
