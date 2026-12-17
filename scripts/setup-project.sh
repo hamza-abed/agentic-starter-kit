@@ -17,6 +17,7 @@ if [ -f scripts/project.conf ]; then
 fi
 
 NUM=$(gh project create --owner "$OWNER" --title "$TITLE" --format json --jq .number)
+printf 'PROJECT_OWNER=%s\nPROJECT_NUMBER=%s\n' "$OWNER" "$NUM" > scripts/project.conf   # avant tout le reste : pas de doublon si la suite échoue
 gh project link "$NUM" --owner "$OWNER" --repo "$REPO"
 
 gh project field-create "$NUM" --owner "$OWNER" --name "Priorité" \
@@ -24,13 +25,12 @@ gh project field-create "$NUM" --owner "$OWNER" --name "Priorité" \
 gh project field-create "$NUM" --owner "$OWNER" --name "Taille" \
   --data-type SINGLE_SELECT --single-select-options "S,M,L" >/dev/null
 
-printf 'PROJECT_OWNER=%s\nPROJECT_NUMBER=%s\n' "$OWNER" "$NUM" > scripts/project.conf
-
 cat <<EOF
 Projet #$NUM créé et relié à $REPO (numéro enregistré dans scripts/project.conf : committez ce fichier).
 
 À faire à la main dans l'interface GitHub (voir docs/github-projects.md) :
-  1. Vue Board ; champ Status : Backlog, Todo, In progress, In review, Done.
+  1. Vue Board ; champ Status : Backlog, Todo, In progress, In review, Done
+     (GitHub crée Todo / In Progress / Done : ajoutez Backlog et In review).
   2. Onglet Workflows : Auto-add to project, Item added to project (-> Backlog),
      Pull request linked to issue (-> In review), Item closed (-> Done),
      Pull request merged (-> Done), Item reopened.

@@ -62,9 +62,13 @@ docs/github-projects.md          colonnes, workflows intégrés, protection de m
 
 - `guard.sh` est un **garde-fou, pas un bac à sable** : il arrête les erreurs courantes. La sécurité réelle vient
   de l'empilement avec les permissions, la protection de `main` et la CI.
+  Il est volontairement strict : toute commande qui mentionne un `.env` est bloquée (même `echo .env >> .gitignore`),
+  sauf `.env.example` et `cp .env.example .env`. `--force-with-lease` est autorisé, sauf vers `main`.
+  `.env.example` se lit avec `cat` : la règle `Read(**/.env.*)` le refuse à l'outil Read.
 - Les consignes des agents (« tu n'écris pas de code », « tu ne merges jamais ») restent des consignes :
   les contraintes dures sont les hooks, les permissions et la protection de branche.
-- Un sous-agent n'hérite pas des skills de la session : on les déclare avec `skills:` dans son frontmatter.
+- `skills:` dans le frontmatter d'un agent précharge le skill dans son contexte. Sans ce champ,
+  le sous-agent doit le découvrir lui-même (via l'outil Skill), ce qui n'est pas garanti.
 - Un sous-agent ne peut pas vous poser de questions en cours de route : le brainstormer liste ses questions
   et s'arrête. Pour dialoguer avec lui directement, lancez-le en agent principal : `claude --agent brainstormer`.
 - `model: opus` / `sonnet` : adaptez selon votre abonnement et vos coûts.

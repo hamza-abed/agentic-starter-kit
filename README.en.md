@@ -48,7 +48,7 @@ docs/github-projects.md          columns, built-in workflows, protecting main
 5. **Adapt the CI**: uncomment the jobs for your stack in `.github/workflows/ci.yml`.
    Open a first PR so the checks run once, then make them required on `main`.
 6. **Check the setup**: `tests/guard.test.sh`, then run `claude` in the folder,
-   accept to trust the project and check with `/agents` and `/hooks` that the 4 agents and the hook are loaded.
+   accept the trust prompt and check with `/agents` and `/hooks` that the 4 agents and the hook are loaded.
 
 ## The loop
 
@@ -61,10 +61,14 @@ docs/github-projects.md          columns, built-in workflows, protecting main
 ## Good to know
 
 - `guard.sh` is a **guardrail, not a sandbox**: it stops common mistakes. Real safety comes from layering it
-  with permissions, protection of `main` and the CI pipeline.
+  with permissions, `main` branch protection and the CI pipeline.
+  It's strict on purpose: any command mentioning a `.env` file is blocked (even `echo .env >> .gitignore`),
+  except `.env.example` and `cp .env.example .env`. `--force-with-lease` is allowed, except to `main`.
+  Read `.env.example` with `cat`: the `Read(**/.env.*)` rule denies it to the Read tool.
 - Agent instructions ("you don't write code", "you never merge") remain instructions: the hard constraints
   are hooks, permissions and branch protection.
-- A subagent doesn't inherit the session's skills: declare them with `skills:` in its frontmatter.
+- `skills:` in an agent's frontmatter preloads the skill into its context. Without it, the subagent
+  has to discover it on its own (through the Skill tool), which isn't guaranteed.
 - A subagent can't ask you questions mid-task: the brainstormer lists its questions and stops.
   To talk with it directly, run it as the main agent: `claude --agent brainstormer`.
 - `model: opus` / `sonnet`: adjust to your plan and costs.

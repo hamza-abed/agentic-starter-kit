@@ -15,9 +15,14 @@ PROJECT_ID=$(gh project view "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format
 read -r FIELD_ID OPTION_ID < <(
   gh project field-list "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format json |
     jq -r --arg s "$STATUS" '.fields[] | select(.name == "Status") as $f
-      | ($f.options[] | select(.name == $s) | "\($f.id) \(.id)")'
-)
-[ -n "${OPTION_ID:-}" ] || { echo "Colonne inconnue : $STATUS" >&2; exit 1; }
+      | ($f.options[] | select((.name | ascii_downcase) == ($s | ascii_downcase)) | "\($f.id) \(.id)")'
+) || true
+if [ -z "${OPTION_ID:-}" ]; then
+  echo "Colonne inconnue : $STATUS. Colonnes du projet :" >&2
+  gh project field-list "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format json |
+    jq -r '.fields[] | select(.name == "Status") | .options[].name' >&2
+  exit 1
+fi
 
 URL=$(gh issue view "$ISSUE" --json url --jq .url)
 ITEM_ID=$(gh project item-add "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --url "$URL" --format json --jq .id)

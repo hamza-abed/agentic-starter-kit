@@ -5,6 +5,9 @@ Priorité (P0-P2) et Taille (S/M/L). Le reste se règle dans l'interface GitHub.
 
 ## 1. Colonnes (champ Status, vue Board)
 
+GitHub crée par défaut Todo, In Progress et Done : ajoutez Backlog et In review.
+`scripts/move-card.sh` ignore les majuscules (« In progress » trouve « In Progress »).
+
 | Colonne | Définition | Qui déplace la carte |
 |---|---|---|
 | Backlog | Idée validée, pas encore planifiée | auto (Item added to project) |

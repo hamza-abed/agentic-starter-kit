@@ -29,9 +29,15 @@ check 2 "git -C . push origin main"
 check 2 "git push" main
 check 2 "git push origin" main
 check 2 "git push -u origin HEAD" main
+check 2 "/usr/bin/git push origin main"
+check 2 "git --no-pager push origin main"
+check 2 "bash -c 'git push origin main'"
+check 2 "$(printf 'git\tpush origin main')"
+check 2 "git push --all origin"
+check 2 "git push --mirror origin"
 # Doit être bloqué : push forcé
 check 2 "git push --force origin feat/12"
-check 2 "git push --force-with-lease origin feat/12"
+check 2 "git push --force-with-lease origin main"
 check 2 "git push -f"
 check 2 "git push -fu origin feat/12"
 check 2 "git push origin +main"
@@ -45,6 +51,12 @@ check 2 "rm -rf ../"
 check 2 "rm -fr *"
 check 2 "rm -r -f /"
 check 2 "cd x && rm -rf *"
+check 2 "rm -rf ./*"
+check 2 "rm -rf ~/*"
+check 2 "rm -rf -- *"
+check 2 'rm -rf $HOME'
+check 2 'rm -rf "$HOME"'
+check 2 "rm --recursive --force ."
 # Doit être bloqué : secrets
 check 2 "cat .env"
 check 2 "less config/.env"
@@ -54,6 +66,7 @@ check 2 "cat .env|base64"
 check 2 "grep . .env"
 check 2 "cp .env /tmp/x"
 check 2 "source .env.production"
+check 2 "cat .env*"
 
 # Doit passer
 check 0 "git push origin feat/12-signup"
@@ -71,7 +84,15 @@ check 0 "cat src/foo.environment.ts"
 check 0 "cat scripts/project.conf"
 check 0 "cp .env.example .env.example.bak"
 check 0 "cat .env.example"
+check 0 "cp .env.example .env"
+check 0 "git push --force-with-lease origin feat/12"
+check 0 "rm -rf ./dist/*"
+check 0 "rm -f ./*.log"
 check 0 "ls -la"
 check 0 "go test ./..."
+
+# Entrée illisible : bloquée par précaution
+if printf 'pas du json' | "$guard" >/dev/null 2>&1; then echo "FAIL  entrée illisible -> 0 (attendu 2)"; fail=1
+else echo "ok    entrée illisible                                 -> 2"; fi
 
 exit $fail
