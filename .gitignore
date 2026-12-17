@@ -1,0 +1,12 @@
+# Secrets
+.env
+.env.*
+secrets/
+
+# Réglages Claude Code personnels (non partagés)
+.claude/settings.local.json
+
+# OS / éditeurs
+.DS_Store
+.idea/
+.vscode/

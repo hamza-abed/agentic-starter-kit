@@ -1,0 +1,52 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # Vérifie que le garde-fou des agents bloque toujours les bonnes commandes.
+  guardrails:
+    name: Garde-fou des agents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: tests/guard.test.sh
+
+  # --- Adaptez à votre stack : décommentez et complétez les jobs utiles. ---
+
+  # go:
+  #   name: Go (govulncheck, lint, tests)
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v5
+  #     - uses: actions/setup-go@v6
+  #       with: { go-version-file: go.mod }
+  #     - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+  #     - uses: golangci/golangci-lint-action@v8
+  #     - run: go test ./...
+
+  # web:
+  #   name: Web (audit, typecheck, lint, build)
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v5
+  #     - uses: actions/setup-node@v5
+  #       with: { node-version: 22, cache: npm }
+  #     - run: npm ci && npm audit --omit=dev --audit-level=high
+  #     - run: npm run typecheck && npm run lint && npm run build
+
+  # deploy:
+  #   needs: [guardrails]          # ajoutez vos jobs de tests ici
+  #   if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  #   runs-on: ubuntu-latest
+  #   environment: production
+  #   concurrency: { group: deploy-prod, cancel-in-progress: false }
+  #   steps:
+  #     - uses: actions/checkout@v5
+  #     - run: make deploy
+  #       env:
+  #         DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
