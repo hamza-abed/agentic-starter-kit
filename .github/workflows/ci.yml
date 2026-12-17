@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with: { persist-credentials: false }
       - run: tests/guard.test.sh
 
   # --- Adaptez à votre stack : décommentez et complétez les jobs utiles. ---

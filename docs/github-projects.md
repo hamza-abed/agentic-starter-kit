@@ -9,7 +9,7 @@ Priorité (P0-P2) et Taille (S/M/L). Le reste se règle dans l'interface GitHub.
 |---|---|---|
 | Backlog | Idée validée, pas encore planifiée | auto (Item added to project) |
 | Todo | Prochaines à faire | un humain, à la priorisation |
-| In progress | Une branche est ouverte | l'agent developer (`gh project item-edit`) ou un humain |
+| In progress | Une branche est ouverte | l'agent developer (`scripts/move-card.sh <n> "In progress"`) ou un humain |
 | In review | La PR est ouverte et attend la revue | auto (Pull request linked to issue) |
 | Done | Mergé (et déployé par la CI) | auto (Item closed) |
 
@@ -34,6 +34,7 @@ Limites à connaître :
 ## 3. Protection de main
 
 Settings du repo → Rules (ruleset) ou Branches → exiger une PR et les checks CI
-(au minimum « Garde-fou des agents ») avant merge. Sur un repo privé, il faut
+(au minimum « Garde-fou des agents ») avant merge. Un check n'apparaît dans la liste
+qu'après avoir tourné une fois : ouvrez une première PR avant de configurer la règle. Sur un repo privé, il faut
 GitHub Pro, Team ou Enterprise. Attention : un admin peut contourner la règle
 si le ruleset ne l'interdit pas.

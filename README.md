@@ -25,6 +25,7 @@ CLAUDE.md                        mémoire du projet (à remplir)
 scripts/
   setup-project.sh               crée le kanban GitHub Projects + champs Priorité / Taille
   new-ticket.sh                  crée une issue et l'ajoute au kanban
+  move-card.sh                   déplace une carte (ex. In progress)
 tests/guard.test.sh              vérifie ce que le garde-fou bloque et laisse passer
 docs/github-projects.md          colonnes, workflows intégrés, protection de main
 ```
@@ -33,16 +34,21 @@ docs/github-projects.md          colonnes, workflows intégrés, protection de m
 
 1. **Créer votre repo** depuis ce template (bouton « Use this template »), ou copier les fichiers dans un repo existant.
 2. **Prérequis** : [Claude Code](https://code.claude.com), [GitHub CLI](https://cli.github.com) et `jq`.
+   Remplacez `README.md`, `README.en.md` et `LICENSE` par les vôtres.
 3. **Remplir `CLAUDE.md`** : idée, stack, commandes, règles. Le plus simple : ouvrez Claude Code et décrivez-lui votre projet.
 4. **Créer le kanban** :
    ```bash
+   gh auth login                 # si ce n'est pas déjà fait
    gh auth refresh -s project
    scripts/setup-project.sh
+   git add scripts/project.conf && git commit -m "chore: kanban"
    ```
+   `scripts/project.conf` contient le numéro du projet : committez-le pour que l'équipe et les agents l'utilisent.
    Puis suivez [docs/github-projects.md](docs/github-projects.md) pour les colonnes et les workflows.
-5. **Adapter la CI** : décommentez les jobs de votre stack dans `.github/workflows/ci.yml`,
-   et rendez les checks obligatoires sur `main`.
-6. **Vérifier le garde-fou** : `tests/guard.test.sh`.
+5. **Adapter la CI** : décommentez les jobs de votre stack dans `.github/workflows/ci.yml`.
+   Ouvrez une première PR pour que les checks tournent une fois, puis rendez-les obligatoires sur `main`.
+6. **Vérifier l'installation** : `tests/guard.test.sh`, puis lancez `claude` dans le dossier,
+   acceptez de faire confiance au projet et vérifiez avec `/agents` et `/hooks` que les 4 agents et le hook sont chargés.
 
 ## La boucle
 
@@ -59,6 +65,8 @@ docs/github-projects.md          colonnes, workflows intégrés, protection de m
 - Les consignes des agents (« tu n'écris pas de code », « tu ne merges jamais ») restent des consignes :
   les contraintes dures sont les hooks, les permissions et la protection de branche.
 - Un sous-agent n'hérite pas des skills de la session : on les déclare avec `skills:` dans son frontmatter.
+- Un sous-agent ne peut pas vous poser de questions en cours de route : le brainstormer liste ses questions
+  et s'arrête. Pour dialoguer avec lui directement, lancez-le en agent principal : `claude --agent brainstormer`.
 - `model: opus` / `sonnet` : adaptez selon votre abonnement et vos coûts.
 
 ---

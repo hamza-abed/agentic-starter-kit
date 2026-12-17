@@ -25,6 +25,7 @@ CLAUDE.md                        project memory (to fill in)
 scripts/
   setup-project.sh               creates the GitHub Projects kanban + Priority / Size fields
   new-ticket.sh                  creates an issue and adds it to the kanban
+  move-card.sh                   moves a card (e.g. In progress)
 tests/guard.test.sh              checks what the guardrail blocks and lets through
 docs/github-projects.md          columns, built-in workflows, protecting main
 ```
@@ -33,16 +34,21 @@ docs/github-projects.md          columns, built-in workflows, protecting main
 
 1. **Create your repo** from this template ("Use this template" button), or copy the files into an existing repo.
 2. **Requirements**: [Claude Code](https://code.claude.com), [GitHub CLI](https://cli.github.com) and `jq`.
+   Replace `README.md`, `README.en.md` and `LICENSE` with your own.
 3. **Fill in `CLAUDE.md`**: idea, stack, commands, rules. Easiest way: open Claude Code and describe your project.
 4. **Create the kanban**:
    ```bash
+   gh auth login                 # if not done already
    gh auth refresh -s project
    scripts/setup-project.sh
+   git add scripts/project.conf && git commit -m "chore: kanban"
    ```
+   `scripts/project.conf` holds the project number: commit it so your team and the agents use it.
    Then follow [docs/github-projects.md](docs/github-projects.md) for the columns and workflows.
-5. **Adapt the CI**: uncomment the jobs for your stack in `.github/workflows/ci.yml`,
-   and make the checks required on `main`.
-6. **Check the guardrail**: `tests/guard.test.sh`.
+5. **Adapt the CI**: uncomment the jobs for your stack in `.github/workflows/ci.yml`.
+   Open a first PR so the checks run once, then make them required on `main`.
+6. **Check the setup**: `tests/guard.test.sh`, then run `claude` in the folder,
+   accept to trust the project and check with `/agents` and `/hooks` that the 4 agents and the hook are loaded.
 
 ## The loop
 
@@ -59,6 +65,8 @@ docs/github-projects.md          columns, built-in workflows, protecting main
 - Agent instructions ("you don't write code", "you never merge") remain instructions: the hard constraints
   are hooks, permissions and branch protection.
 - A subagent doesn't inherit the session's skills: declare them with `skills:` in its frontmatter.
+- A subagent can't ask you questions mid-task: the brainstormer lists its questions and stops.
+  To talk with it directly, run it as the main agent: `claude --agent brainstormer`.
 - `model: opus` / `sonnet`: adjust to your plan and costs.
 
 ---

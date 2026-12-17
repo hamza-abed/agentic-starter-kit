@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Crée le kanban GitHub Projects du repo courant, le relie au repo et ajoute
-# les champs Priorité et Taille. Écrit le numéro du projet dans scripts/project.env.
+# les champs Priorité et Taille. Écrit le numéro du projet dans scripts/project.conf.
 #
 # Prérequis (une fois) : gh auth refresh -s project
 # Usage : scripts/setup-project.sh ["Titre du projet"]
@@ -11,8 +11,8 @@ REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner)   # ex. mon-org/mo
 OWNER=${REPO%%/*}                                                  # même propriétaire que le repo
 TITLE=${1:-"${REPO#*/} - Roadmap"}
 
-if [ -f scripts/project.env ]; then
-  echo "scripts/project.env existe déjà : projet déjà créé ?" >&2
+if [ -f scripts/project.conf ]; then
+  echo "scripts/project.conf existe déjà : projet déjà créé ?" >&2
   exit 1
 fi
 
@@ -24,10 +24,10 @@ gh project field-create "$NUM" --owner "$OWNER" --name "Priorité" \
 gh project field-create "$NUM" --owner "$OWNER" --name "Taille" \
   --data-type SINGLE_SELECT --single-select-options "S,M,L" >/dev/null
 
-printf 'PROJECT_OWNER=%s\nPROJECT_NUMBER=%s\n' "$OWNER" "$NUM" > scripts/project.env
+printf 'PROJECT_OWNER=%s\nPROJECT_NUMBER=%s\n' "$OWNER" "$NUM" > scripts/project.conf
 
 cat <<EOF
-Projet #$NUM créé et relié à $REPO (numéro enregistré dans scripts/project.env).
+Projet #$NUM créé et relié à $REPO (numéro enregistré dans scripts/project.conf : committez ce fichier).
 
 À faire à la main dans l'interface GitHub (voir docs/github-projects.md) :
   1. Vue Board ; champ Status : Backlog, Todo, In progress, In review, Done.

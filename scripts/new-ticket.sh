@@ -5,9 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 [ $# -ge 2 ] || { echo "Usage : $0 \"Titre\" \"Corps\" [label]" >&2; exit 1; }
-[ -f scripts/project.env ] || { echo "Lancez d'abord scripts/setup-project.sh" >&2; exit 1; }
+[ -f scripts/project.conf ] || { echo "Lancez d'abord scripts/setup-project.sh" >&2; exit 1; }
 # shellcheck source=/dev/null
-. scripts/project.env
+. scripts/project.conf
 
 args=(--title "$1" --body "$2")
 [ $# -ge 3 ] && args+=(--label "$3")
